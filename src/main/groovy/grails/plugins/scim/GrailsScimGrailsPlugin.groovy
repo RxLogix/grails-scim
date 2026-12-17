@@ -3,8 +3,10 @@ package grails.plugins.scim
 import grails.plugins.*
 import grails.plugins.scim.binding.JsonScimApiDataBindingSourceCreator
 import grails.plugins.scim.binding.DataBindingSourceRegistryUpdater
+import grails.plugins.scim.security.ConfigScimOAuthConfigResolver
 import grails.plugins.scim.security.ConfigScimTenantJwtSecretResolver
 import grails.plugins.scim.security.ConfigScimTenantKeyResolver
+import grails.plugins.scim.security.ScimOAuthBearerVerifier
 import groovy.util.logging.Slf4j
 
 @Slf4j
@@ -45,6 +47,14 @@ class GrailsScimGrailsPlugin extends Plugin {
             // Default JWT secret resolver backed by <tenantId>.grails.scim.jwt.<kid>.
             scimTenantJwtSecretResolver(ConfigScimTenantJwtSecretResolver) {
                 grailsApplication = ref('grailsApplication')
+            }
+            // OAuth config resolver — reads grails.scim.oauth.* from config (CMT-backed).
+            scimOAuthConfigResolver(ConfigScimOAuthConfigResolver) {
+                grailsApplication = ref('grailsApplication')
+            }
+            // OAuth bearer verifier — HS256 JWT verification for Gen 3 tokens.
+            scimOAuthBearerVerifier(ScimOAuthBearerVerifier) {
+                scimOAuthConfigResolver = ref('scimOAuthConfigResolver')
             }
         }
     }
